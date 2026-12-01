@@ -1,0 +1,61 @@
+cat <<'EOF' > .github/workflows/cicd.yml
+name: CI/CD Pipeline for Flask on K3s
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/flask-cicd-app
+
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and run pytest
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pytest -v
+
+  build-and-deploy:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build and push Docker image
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          IMAGE_LOWER=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
+          docker build \
+            --build-arg APP_VERSION="$SHORT_SHA" \
+            -t "$IMAGE_LOWER:$SHORT_SHA" \
+            -t "$IMAGE_LOWER:latest" \
+            .
+          docker push "$IMAGE_LOWER:$SHORT_SHA"
+          docker push "$IMAGE_LOWER:latest"
+
+      - name: Apply manifests and roll out update in K3s
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          IMAGE_LOWER=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
+          export KUBECONFIG=$HOME/.kube/config
+          kubectl apply -f k8s/service.yaml
+          kubectl apply -f k8s/deployment.yaml
+          kubectl set env deployment/flask-cicd-app APP_VERSION="$SHORT_SHA"
+          kubectl set image deployment/flask-cicd-app flask-app="$IMAGE_LOWER:$SHORT_SHA"
+          kubectl rollout status deployment/flask-cicd-app --timeout=120s
+EOF
