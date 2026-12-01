@@ -28,5 +28,14 @@ def info():
     }), 200
 
 
+@app.route("/demo")
+def demo():
+    return jsonify({
+        "service": "flask-cicd-demo",
+        "version": APP_VERSION,
+        "demo": "live-push-verified"
+    }), 200
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
