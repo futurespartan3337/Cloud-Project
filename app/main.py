@@ -10,7 +10,8 @@ def index():
     return jsonify({
         "service": "flask-cicd-demo",
         "version": APP_VERSION,
-        "status": "ok"
+        "status": "ok",
+        "banner": "CSCI-4335-Live-Demo"
     }), 200
 
 
@@ -25,15 +26,6 @@ def info():
         "service": "flask-cicd-demo",
         "version": APP_VERSION,
         "runtime": "k3s-flask-gunicorn"
-    }), 200
-
-
-@app.route("/demo")
-def demo():
-    return jsonify({
-        "service": "flask-cicd-demo",
-        "version": APP_VERSION,
-        "demo": "live-push-verified"
     }), 200
 
 
