@@ -19,5 +19,14 @@ def healthz():
     return jsonify({"status": "healthy", "version": APP_VERSION}), 200
 
 
+@app.route("/info")
+def info():
+    return jsonify({
+        "service": "flask-cicd-demo",
+        "version": APP_VERSION,
+        "runtime": "k3s-flask-gunicorn"
+    }), 200
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

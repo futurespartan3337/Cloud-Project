@@ -14,3 +14,11 @@ def test_healthz_endpoint():
     response = client.get("/healthz")
     assert response.status_code == 200
     assert response.get_json()["status"] == "healthy"
+
+
+def test_info_endpoint():
+    client = app.test_client()
+    response = client.get("/info")
+    data = response.get_json()
+    assert response.status_code == 200
+    assert data["runtime"] == "k3s-flask-gunicorn"
