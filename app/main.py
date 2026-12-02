@@ -29,5 +29,14 @@ def info():
     }), 200
 
 
+@app.route("/version")
+def version():
+    return jsonify({
+        "service": "flask-cicd-demo",
+        "app_version": APP_VERSION,
+        "deployment_target": "k3s"
+    }), 200
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
