@@ -1,8 +1,10 @@
 import os
+import socket
 from flask import Flask, jsonify
 
 app = Flask(__name__)
 APP_VERSION = os.getenv("APP_VERSION", "v1.0.0")
+DEPLOY_ENV = os.getenv("DEPLOY_ENV", "production")
 
 
 @app.route("/")
@@ -11,7 +13,7 @@ def index():
         "service": "flask-cicd-demo",
         "version": APP_VERSION,
         "status": "ok",
-        "banner": "CSCI-4335-Live-Demo"
+        "pod": socket.gethostname()
     }), 200
 
 
@@ -25,16 +27,9 @@ def info():
     return jsonify({
         "service": "flask-cicd-demo",
         "version": APP_VERSION,
+        "environment": DEPLOY_ENV,
+        "pod": socket.gethostname(),
         "runtime": "k3s-flask-gunicorn"
-    }), 200
-
-
-@app.route("/version")
-def version():
-    return jsonify({
-        "service": "flask-cicd-demo",
-        "app_version": APP_VERSION,
-        "deployment_target": "k3s"
     }), 200
 
 
